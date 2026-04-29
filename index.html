@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentBox — 跑在 RK3588 上的本地智能体一体机</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","Source Han Sans CN","PingFang SC","Microsoft YaHei",sans-serif;
+  background:#0F0F0F;color:#E0E0E0;line-height:1.65;overflow-x:hidden
+}
+a{color:#009BFF;text-decoration:none}
+.container{max-width:1040px;margin:0 auto;padding:0 28px}
+
+/* Nav */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(15,15,15,.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.06)
+}
+nav .container{display:flex;align-items:center;justify-content:space-between;height:56px}
+nav .logo-wrap{display:flex;align-items:center;gap:10px}
+nav .logo-img{height:32px;width:auto}
+nav .logo-text{font-size:1.05rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+nav a.nav-link{color:#888;font-size:.82rem;margin-left:28px;transition:color .2s}
+nav a.nav-link:hover{color:#fff}
+
+/* Section */
+section{padding:88px 0}
+.section-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px}
+.section-title{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;color:#fff;margin-bottom:12px;letter-spacing:-.02em}
+.section-sub{font-size:1rem;color:#888;margin-bottom:44px;max-width:600px}
+.accent-line{width:64px;height:3px;border-radius:2px;margin-bottom:32px}
+
+/* Hero */
+.hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:100px 24px 80px;
+  background:radial-gradient(ellipse at 50% 30%,rgba(0,155,255,.05) 0%,transparent 60%),
+             radial-gradient(ellipse at 80% 70%,rgba(255,82,82,.03) 0%,transparent 50%)
+}
+.hero .hero-logo{width:120px;height:auto;margin-bottom:32px;display:block;margin-left:auto;margin-right:auto}
+.hero .badge{
+  display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:#009BFF;border:1px solid rgba(0,155,255,.25);border-radius:99px;padding:6px 20px;margin-bottom:28px
+}
+.hero h1{font-size:clamp(2.4rem,5.5vw,3.8rem);font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1.15;margin-bottom:12px}
+.hero .accent-bar{width:160px;height:4px;background:#009BFF;margin:0 auto 20px;border-radius:2px}
+.hero .slogan{font-size:1.3rem;color:#009BFF;font-weight:600;margin-bottom:16px;letter-spacing:-.01em}
+.hero .tagline{font-size:1.05rem;color:#888;margin-bottom:8px}
+.hero .specs{font-size:.82rem;color:#666;margin-bottom:40px}
+.hero .specs span{color:#999}
+.hero .cta-btn{
+  display:inline-block;background:#009BFF;color:#fff;font-size:.9rem;font-weight:700;
+  padding:12px 32px;border-radius:8px;transition:background .2s,transform .2s
+}
+.hero .cta-btn:hover{background:#0088DD;transform:translateY(-1px)}
+
+/* Grids */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{
+  background:#1A1A1A;border-radius:12px;overflow:hidden;
+  transition:transform .25s,box-shadow .25s
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.card-top{height:4px}
+.card-body{padding:24px}
+.card-body .icon{font-size:1.4rem;margin-bottom:8px}
+.card-body h3{font-size:1rem;font-weight:700;color:#fff;margin-bottom:10px}
+.card-body p{font-size:.84rem;color:#AAA;line-height:1.65}
+
+/* Advantage list */
+.advantages{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.adv-item{
+  display:flex;gap:14px;align-items:flex-start;
+  background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);
+  border-radius:10px;padding:20px 22px
+}
+.adv-icon{font-size:1.3rem;flex-shrink:0;margin-top:1px}
+.adv-text h4{font-size:.9rem;color:#fff;font-weight:700;margin-bottom:4px}
+.adv-text p{font-size:.8rem;color:#888;line-height:1.5}
+
+/* Specs bar */
+.specs-bar{
+  display:flex;flex-wrap:wrap;gap:16px 48px;padding:28px 0;
+  border-top:1px solid rgba(255,255,255,.05);
+  border-bottom:1px solid rgba(255,255,255,.05)
+}
+.spec-item .spec-label{font-size:.72rem;color:#666;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.spec-item .spec-value{font-size:1.05rem;color:#fff;font-weight:700}
+
+/* Scenarios */
+.scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.scenario-card{
+  background:#1A1A1A;border-radius:12px;padding:28px 24px;text-align:center;
+  transition:transform .25s
+}
+.scenario-card:hover{transform:translateY(-3px)}
+.scenario-card .sc-icon{font-size:2rem;margin-bottom:12px}
+.scenario-card h4{font-size:.95rem;color:#fff;font-weight:700;margin-bottom:8px}
+.scenario-card p{font-size:.8rem;color:#888;line-height:1.55}
+
+/* How it works */
+.how-steps{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:32px 0}
+.how-step{
+  background:#1A1A1A;border-radius:12px;padding:24px 20px;text-align:center;
+  min-width:120px;flex:1;max-width:180px
+}
+.how-step .step-num{
+  display:inline-block;width:36px;height:36px;line-height:36px;
+  border-radius:50%;font-size:.82rem;font-weight:800;margin-bottom:12px
+}
+.how-step h4{font-size:.85rem;color:#fff;margin-bottom:6px}
+.how-step p{font-size:.72rem;color:#888;line-height:1.45}
+.how-arrow{display:flex;align-items:center;color:#555;font-size:1.2rem;padding:0 4px}
+
+/* About box */
+.about-box{
+  background:#1A1A1A;border-radius:12px;padding:28px 32px;margin-top:20px;
+  border-left:4px solid #009BFF
+}
+.about-box .en-name{font-size:1.3rem;font-weight:800;color:#009BFF;margin-bottom:4px}
+.about-box .cn-name{font-size:.95rem;color:#888;margin-bottom:8px}
+.about-box .slogan-line{font-size:.88rem;color:#CCC;font-style:italic}
+
+/* CTA */
+.cta-section{text-align:center;padding:100px 0 120px}
+.cta-section .footer-logo{width:80px;margin-bottom:20px}
+.cta-section h2{font-size:2rem;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-.02em}
+.cta-section .slogan{font-size:1.1rem;color:#009BFF;font-weight:600;margin-bottom:12px}
+.cta-section .bar{width:160px;height:3px;background:#009BFF;margin:0 auto 20px;border-radius:2px}
+.cta-section p{color:#666;margin-bottom:32px}
+.cta-section .cta-btn{
+  display:inline-block;background:#009BFF;color:#fff;font-size:.92rem;font-weight:700;
+  padding:13px 36px;border-radius:8px;transition:background .2s,transform .2s
+}
+.cta-section .cta-btn:hover{background:#0088DD;transform:translateY(-1px)}
+
+/* Footer */
+footer{text-align:center;padding:40px 24px;border-top:1px solid rgba(255,255,255,.04)}
+footer p{color:#444;font-size:.78rem}
+
+@media(max-width:768px){
+  nav a.nav-link{display:none}
+  section{padding:64px 0}
+  .how-steps{flex-direction:column;align-items:center}
+  .how-step{max-width:280px}
+  .how-arrow{transform:rotate(90deg)}
+  .hero .hero-logo{width:90px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo-wrap">
+      <img class="logo-img" src="logo.svg" alt="AgentBox">
+      <span class="logo-text">AgentBox</span>
+    </div>
+    <div>
+      <a class="nav-link" href="#overview">概览</a>
+      <a class="nav-link" href="#features">能力</a>
+      <a class="nav-link" href="#advantages">优势</a>
+      <a class="nav-link" href="#scenarios">场景</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<section class="hero">
+  <div>
+    <img class="hero-logo" src="logo.svg" alt="AgentBox Logo">
+    <h1>AgentBox</h1>
+    <div class="accent-bar"></div>
+    <p class="slogan">AI Agent in a Box</p>
+    <p class="tagline">跑在 RK3588 上的本地智能体一体机</p>
+    <p class="specs">
+      <span>8核 CPU</span> · <span>8GB RAM</span> · <span>6TOPS NPU</span> · <span>Mali-G610 GPU</span> · <span>OpenClaw + Hermes</span>
+    </p>
+    <a class="cta-btn" href="#overview">了解详情</a>
+  </div>
+</section>
+
+<!-- ═══════ WHAT IS IT ═══════ -->
+<section id="overview">
+  <div class="container">
+    <div class="section-label" style="color:#009BFF">Overview</div>
+    <h2 class="section-title">一台盒子，你的本地 AI 大脑</h2>
+    <div class="accent-line" style="background:#009BFF"></div>
+    <p class="section-sub">
+      AgentBox 是一台运行在正点原子 ATK-DLRK3588 开发板上的完整智能体系统。
+      中文名 <strong style="color:#eee">AI 智能体工具箱</strong>——既能作为局域网内的 AI 助手随时响应，
+      也能通过 HDMI + USB 物理连接操控其他电脑，
+      最终可装上摄像头、麦克风和底盘，从「盒子」进化为会看、会听、会走的智能体伙伴。
+    </p>
+
+    <div class="about-box">
+      <div class="en-name">AgentBox</div>
+      <div class="cn-name">中文名：AI 智能体工具箱</div>
+      <div class="slogan-line">"AI Agent in a Box" — 一个装在盒子里的 AI 智能体，即开即用</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px">
+      <div class="card">
+        <div class="card-top" style="background:#009BFF"></div>
+        <div class="card-body">
+          <h3 style="display:flex;align-items:center;gap:8px"><span style="font-size:1.3rem">🦾</span> OpenClaw · 主助手</h3>
+          <p>承担复杂推理、多步规划、跨 Skill 编排等重型任务。完整的 Memory 和工具链支持，是 AgentBox 的「大脑皮层」。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top" style="background:#00D28A"></div>
+        <div class="card-body">
+          <h3 style="display:flex;align-items:center;gap:8px"><span style="font-size:1.3rem">⚡</span> Hermes · 轻量助手</h3>
+          <p>处理日常对话、快捷指令、定时任务等轻量请求。与 OpenClaw 共享同一套 Memory 和 Skills，低延迟响应，按任务复杂度自动路由。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="specs-bar" style="margin-top:28px">
+      <div class="spec-item"><div class="spec-label">CPU</div><div class="spec-value">4×A76 + 4×A55<br>最高 1.8GHz</div></div>
+      <div class="spec-item"><div class="spec-label">GPU</div><div class="spec-value">Mali-G610 MP4<br>Vulkan / OpenGL ES</div></div>
+      <div class="spec-item"><div class="spec-label">NPU</div><div class="spec-value">6 TOPS<br>INT8 / INT16 / FP16</div></div>
+      <div class="spec-item"><div class="spec-label">内存 & 存储</div><div class="spec-value">8GB LPDDR4x<br>14GB eMMC</div></div>
+      <div class="spec-item"><div class="spec-label">接口</div><div class="spec-value">HDMI RX/TX · USB 3.0<br>MIPI CSI/DSI · GPIO</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FEATURES ═══════ -->
+<section id="features">
+  <div class="container">
+    <div class="section-label" style="color:#00D28A">Capabilities</div>
+    <h2 class="section-title">核心能力</h2>
+    <div class="accent-line" style="background:#00D28A"></div>
+    <p class="section-sub">从日常助手到物理操控，四大能力模块覆盖多种场景。</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-top" style="background:#009BFF"></div>
+        <div class="card-body">
+          <div class="icon">🧠</div>
+          <h3>智能体运行时</h3>
+          <p>OpenClaw + Hermes 双引擎驱动，共享 Memory 和 Skills 体系。WebChat 浏览器即开即用，局域网任意设备均可访问。支持按任务复杂度自动路由到合适的模型。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top" style="background:#00D28A"></div>
+        <div class="card-body">
+          <div class="icon">🔌</div>
+          <h3>物理级电脑操控</h3>
+          <p>USB OTG 模拟键盘鼠标 + HDMI RX 采集目标画面 + YOLO NPU 实时识别 UI。观察→思考→操作→验证全闭环，无需在目标电脑安装任何软件，即插即用。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top" style="background:#FFB300"></div>
+        <div class="card-body">
+          <div class="icon">🎮</div>
+          <h3>软件自动化</h3>
+          <p>专为 Unreal Engine 5 等复杂软件训练的视觉模型，能识别编辑器界面元素并自动操作。也适用于游戏测试、跨软件工作流、批量资产处理等场景。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top" style="background:#FF5252"></div>
+        <div class="card-body">
+          <div class="icon">🤖</div>
+          <h3>多模态感知与运动</h3>
+          <p>可接入摄像头、麦克风阵列、喇叭、LCD 表情屏和运动底盘。SLAM 自主导航、语音交互、人脸手势识别——从桌面盒子变成真正能看能听能走的机器人伙伴。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div style="text-align:center;margin-top:56px">
+      <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:#009BFF;margin-bottom:16px">工作原理</div>
+    </div>
+    <div class="how-steps">
+      <div class="how-step">
+        <div class="step-num" style="background:rgba(0,155,255,.15);color:#009BFF">1</div>
+        <h4>感知</h4>
+        <p>HDMI RX 采集画面<br>摄像头 + 麦克风<br>YOLO NPU 视觉识别</p>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="step-num" style="background:rgba(0,210,138,.15);color:#00D28A">2</div>
+        <h4>理解</h4>
+        <p>LLM 分析上下文<br>结构化为可执行计划<br>置信度评估</p>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="step-num" style="background:rgba(255,179,0,.15);color:#FFB300">3</div>
+        <h4>执行</h4>
+        <p>HID 模拟键鼠<br>串口控制底盘<br>TTS 语音反馈</p>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-step">
+        <div class="step-num" style="background:rgba(255,82,82,.15);color:#FF5252">4</div>
+        <h4>验证</h4>
+        <p>再次采集确认结果<br>低置信请求人工介入<br>循环至目标达成</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ ADVANTAGES ═══════ -->
+<section id="advantages">
+  <div class="container">
+    <div class="section-label" style="color:#FFB300">Why</div>
+    <h2 class="section-title">为什么选择 AgentBox</h2>
+    <div class="accent-line" style="background:#FFB300"></div>
+
+    <div class="advantages">
+      <div class="adv-item">
+        <div class="adv-icon">⚡</div>
+        <div class="adv-text"><h4>超低功耗 7×24</h4><p>整机功耗不到 15W，比普通 PC 省电 10 倍，可全年常驻运行。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">🔒</div>
+        <div class="adv-text"><h4>本地隐私安全</h4><p>所有推理在本地完成，数据不出局域网。离线场景 NPU 可跑轻量模型。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">🔌</div>
+        <div class="adv-text"><h4>零侵入操控</h4><p>通过 HDMI + USB 物理连接目标电脑，无需装软件、无需管理员权限，不受操作系统限制。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">⚙️</div>
+        <div class="adv-text"><h4>软硬协同</h4><p>NPU 跑视觉、GPU 跑推理、大核跑 Agent 逻辑、小核处理外设——一块板分工协作。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">🔄</div>
+        <div class="adv-text"><h4>全平台兼容</h4><p>操控 Windows / macOS / Linux 都一样：HDMI 输出 + USB HID 输入，不依赖 OS API。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">⏱</div>
+        <div class="adv-text"><h4>即刻就绪</h4><p>嵌入式 Linux 冷启动不到 10 秒，Systemd 守护自动恢复，随时待命。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">🫥</div>
+        <div class="adv-text"><h4>拟人交互</h4><p>模拟真实人类键鼠节奏，不被反自动化检测识别。语音+表情屏+LED 多通道自然交互。</p></div>
+      </div>
+      <div class="adv-item">
+        <div class="adv-icon">🧩</div>
+        <div class="adv-text"><h4>无限扩展</h4><p>GPIO / I2C / SPI / UART 接口丰富，可不断接入新传感器和控制器。ROS2 生态对接。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SCENARIOS ═══════ -->
+<section id="scenarios">
+  <div class="container">
+    <div class="section-label" style="color:#FF5252">Use Cases</div>
+    <h2 class="section-title">应用场景</h2>
+    <div class="accent-line" style="background:#FF5252"></div>
+
+    <div class="scenarios">
+      <div class="scenario-card">
+        <div class="sc-icon">💻</div>
+        <h4>电脑自动化</h4>
+        <p>操作任何软件、跨应用工作流、批量处理、游戏辅助测试——物理通道操控，安全软件无法检测。</p>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-icon">🎮</div>
+        <h4>UE5 开发辅助</h4>
+        <p>自动化编辑器操作、Play-in-Editor 测试、蓝图识别与代码生成、资产批量管理。</p>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-icon">🏠</div>
+        <h4>桌面伴侣</h4>
+        <p>随时语音聊天、回答问题的 AI 伙伴。装上轮子和摄像头后在桌上自由移动，主动互动。</p>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-icon">🔍</div>
+        <h4>巡检监控</h4>
+        <p>定时巡逻指定区域，拍摄对比画面，异常检测自动报警。适合机房、仓库、家庭安防。</p>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-icon">🌐</div>
+        <h4>远程替身</h4>
+        <p>出差在外通过远程桌面操控机器人，查看物理环境、与家人互动、代劳简单家务。</p>
+      </div>
+      <div class="scenario-card">
+        <div class="sc-icon">🧑‍🏫</div>
+        <h4>教学与开发</h4>
+        <p>学习嵌入式 AI、机器人、视觉处理的理想平台。从软件到硬件，一个盒子全栈掌握。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ CTA ═══════ -->
+<section class="cta-section">
+  <div class="container">
+    <img class="footer-logo" src="logo.svg" alt="AgentBox">
+    <h2>AgentBox</h2>
+    <p class="slogan">AI Agent in a Box</p>
+    <div class="bar"></div>
+    <p>基于 RK3588 · 本地 · 开源 · 可扩展</p>
+    <a class="cta-btn" href="#features">探索全部能力</a>
+  </div>
+</section>
+
+<!-- ═══════ Launch & Contact ═══════ -->
+<section style="padding:60px 0 80px;background:rgba(255,255,255,.01);border-top:1px solid rgba(255,255,255,.04)">
+  <div class="container">
+    <div style="display:flex;flex-wrap:wrap;gap:40px;justify-content:center">
+      <!-- Launch -->
+      <div style="flex:1;min-width:260px;text-align:center;padding:32px 24px;background:#1A1A1A;border-radius:12px">
+        <div style="font-size:2rem;margin-bottom:12px">⏳</div>
+        <h3 style="font-size:1rem;font-weight:700;color:#fff;margin-bottom:8px">上市时间</h3>
+        <p style="font-size:1.15rem;font-weight:700;color:#009BFF">敬请期待</p>
+        <p style="font-size:.8rem;color:#666;margin-top:6px">Stay tuned for launch</p>
+      </div>
+
+      <!-- Contact -->
+      <div style="flex:1.5;min-width:320px;padding:32px 24px;background:#1A1A1A;border-radius:12px">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:2rem;margin-bottom:8px">📬</div>
+          <h3 style="font-size:1rem;font-weight:700;color:#fff">联系方式</h3>
+        </div>
+        <div style="display:grid;gap:12px">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.03);border-radius:8px">
+            <span style="color:#666;font-size:.85rem;width:50px;flex-shrink:0">邮箱</span>
+            <span style="color:#444;font-size:.85rem;font-style:italic">——</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.03);border-radius:8px">
+            <span style="color:#666;font-size:.85rem;width:50px;flex-shrink:0">微信</span>
+            <span style="color:#444;font-size:.85rem;font-style:italic">——</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.03);border-radius:8px">
+            <span style="color:#666;font-size:.85rem;width:50px;flex-shrink:0">GitHub</span>
+            <span style="color:#444;font-size:.85rem;font-style:italic">——</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.03);border-radius:8px">
+            <span style="color:#666;font-size:.85rem;width:50px;flex-shrink:0">其他</span>
+            <span style="color:#444;font-size:.85rem;font-style:italic">——</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>AgentBox · AI 智能体工具箱 · Powered by OpenClaw on RK3588 · agentbox.ai · 2026</p>
+</footer>
+
+<script>
+const sections=document.querySelectorAll('section[id]');
+const links=document.querySelectorAll('.nav-link');
+window.addEventListener('scroll',()=>{
+  let c='';
+  sections.forEach(s=>{if(scrollY>=s.offsetTop-100)c=s.getAttribute('id')});
+  links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+c));
+});
+</script>
+</body>
+</html>
